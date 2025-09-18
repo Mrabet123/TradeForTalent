@@ -1,0 +1,274 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+.statsContainer {
+  font-family: 'Roboto', sans-serif;
+  color: #333;
+  margin: 70px;
+  background: #f7f9fc;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.title {
+  font-size: 32px;
+  margin-bottom: 5px;
+  text-align: center;
+  color: #0c68ff;
+  font-weight: 700;
+}
+
+.subTitle {
+  text-align: center;
+  font-size: 16px;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.note {
+  text-align: center;
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 20px;
+}
+
+/* Conteneur principal divisé en deux colonnes */
+.mainColumns {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* Colonnes gauche et droite */
+.leftColumn,
+.rightColumn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Conteneur du double card */
+.doubleCardContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 500px;
+}
+
+.doubleCardContainer .card {
+  flex: 1;
+}
+
+/* Cartes */
+.card {
+  background: #fff;
+  border: 1px solid #e1e8ed;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Titres et liens */
+.cardTitle {
+  font-size: 20px;
+  margin: 0 0 8px;
+  color: #333;
+  font-weight: 500;
+}
+
+.cardDescription {
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: #555;
+}
+
+.link {
+  color: #0c68ff;
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+/* Revenus */
+.earningsAmount {
+  font-size: 28px;
+  margin-top: 10px;
+  color: #0c68ff;
+  font-weight: 700;
+}
+
+.earningsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.earningsPeriodSelect {
+  display: inline-block;
+}
+
+/* Boutons */
+.btn {
+  background: linear-gradient(135deg, #0c68ff, #094fbf);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 10px;
+  transition: background 0.3s ease;
+}
+.btn:hover {
+  background: linear-gradient(135deg, #094fbf, #0c68ff);
+}
+
+/* Score Container */
+.scoreContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+}
+
+/* Cercle de progression */
+.scoreCircle {
+  width: 120px;
+  height: 120px;
+  border: 8px solid #e1e8ed;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* Le texte sera affiché à l'extérieur du cercle */
+.scoreTextOutside {
+  margin-top: 15px;
+  text-align: center;
+}
+
+/* Valeur du score (pourcentage) */
+.scoreValue {
+  font-size: 28px;
+  color: #31BF0D;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+/* Label "Job Success" */
+.scoreLabel {
+  font-size: 14px;
+  color: #555;
+  font-weight: 500;
+}
+
+/* Note (ex: Mauvais, Pas mal, Bon) */
+.scoreRating {
+  margin-top: 10px;
+  margin-left: 1px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+}
+
+/* Propositions */
+.proposalsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.select {
+  border: 1px solid #e1e8ed;
+  border-radius: 4px;
+  padding: 6px;
+  font-size: 14px;
+  background: #fff;
+}
+.proposalsChart {
+  margin-top: 15px;
+}
+
+/* Profil */
+.profileMetrics {
+  background: #fff;
+  border: 1px solid #e1e8ed;
+  border-radius: 8px;
+  padding: 20px;
+}
+.profileMetricsTitle {
+  margin-top: 0;
+  font-size: 18px;
+  color: #333;
+  font-weight: 500;
+}
+.metricsNav {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.profileChart {
+  width: 100%;
+  height: auto;
+  min-height: 200px;
+}
+
+/* Meilleurs Collaborateurs */
+.collaboratorsPodium {
+  position: relative;
+  width: 400px;
+  height: 300px;
+  margin: 20px auto 0;
+}
+.podiumImage {
+  width: 120%;
+  height: 100%;
+  object-fit: cover;
+}
+.collaboratorItem {
+  position: absolute;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+.collaboratorPosition1 {
+  left: 63%;
+  top: 40px;
+  transform: translateX(-50%);
+}
+.collaboratorPosition2 {
+  left: 31%;
+  top: 70px;
+  transform: translateX(-50%);
+}
+.collaboratorPosition3 {
+  left: 95%;
+  top: 80px;
+  transform: translateX(-50%);
+}
+.collaboratorPhoto {
+  width: 110px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #0c68ff;
+}
+.collaboratorName {
+  margin-top: 5px;
+  font-size: 16px;
+  font-weight: 500;
+  color: rgb(28, 28, 34);
+}
+
+/* Graphique Collaborateurs */
+.collaboratorStatsChart {
+  width: 100%;
+  height: auto;
+  min-height: 300px;
+}

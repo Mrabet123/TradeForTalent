@@ -1,0 +1,315 @@
+.container {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+}
+
+.experienceSection {
+  display: grid;
+  gap: 2rem;
+  width: 100%;
+  max-width: 1200px;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  transition: all 0.3s ease;
+}
+
+.experienceSection.split {
+  grid-template-columns: 1fr 1fr;
+  justify-items: stretch;
+}
+
+.formArea {
+  max-width: 600px;
+  width: 100%;
+  order: 1;
+}
+
+.previewArea {
+  order: 2;
+  max-width: 600px;
+  width: 100%;
+}
+
+.experienceForm {
+  background: white;
+  padding: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  transition: all 0.3s ease;
+}
+
+/* Initially center the form area */
+.formArea.centered {
+  margin: auto;
+  /* This margin centers the form when there is no preview */
+}
+
+.formArea {
+  display: flex;
+  flex-direction: column;
+}
+
+.experienceForm {
+  background: white;
+  padding: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.formTitle {
+  color: #2d3748;
+  font-size: 1.8rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 1rem;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.formInput, .formTextarea {
+  padding: 0.8rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.formInput:focus, .formTextarea:focus {
+  border-color: black;
+  box-shadow: 0 0 0 3px rgba(76,175,80,0.1);
+  outline: none;
+}
+
+.addExperienceButton {
+  background: linear-gradient(135deg, #28a745, #218838);
+  color: white;
+  padding: 1rem 2rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.addExperienceButton:hover {
+  background: linear-gradient(135deg, #28a745, #218838);
+  transform: translateY(-2px);
+}
+
+.addExperienceButton:disabled {
+  background: #e2e8f0;
+  color: #718096;
+  cursor: not-allowed;
+}
+
+.previewArea {
+  background: white;
+  padding: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  height: fit-content;
+}
+
+.experienceList {
+  height: fit-content;
+}
+
+.experienceItem {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.experienceContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.entreprise {
+  font-weight: 600;
+  color: #2d3748;
+  font-size: 1.1rem;
+}
+
+.role {
+  color: #4CAF50;
+  font-size: 0.95rem;
+  margin: 0.5rem 0;
+}
+
+.duree {
+  color: #718096;
+  font-size: 0.9rem;
+}
+
+.deleteButton {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: #f56565;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.deleteButton:hover {
+  background: #c53030;
+}
+
+.finishButton {
+  background: linear-gradient(135deg, #007bff, #0062cc);
+  color: white;
+  padding: 1rem 2rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  width: 100%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.finishButton:hover {
+  background: linear-gradient(135deg, #007bff, #0062cc);
+  transform: translateY(-2px);
+}
+
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modalContent {
+  background: white;
+  padding: 1.5rem;       /* slightly less padding */
+  border-radius: 8px;
+  width: 80%;            /* narrower than 90% */
+  max-width: 600px;      /* down from 800px */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pdfPreview {
+  width: 100%;
+  max-width: 650px;      /* down from 700px */
+  height: 60vh;          /* down from 80vh */
+  border: none;
+  border-radius: 1rem;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  margin-bottom: 1.5rem; /* a bit less space */
+}
+
+.modalActions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.actionRow {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.closeRow {
+  text-align: center;
+}
+
+.downloadButton, .saveButton, .generateButton, .ignoreButton, .closeModal {
+  background: linear-gradient(135deg, #28a745, #218838);
+  color: white;
+  padding: 1rem 2rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.formActions{
+  text-align: center;
+}
+
+.downloadButton:hover, .saveButton:hover, .generateButton:hover, .ignoreButton:hover, .closeModal:hover {
+  background: linear-gradient(135deg, #28a745, #218838);
+  transform: translateY(-2px);
+}
+/* IGNORE BUTTON */
+.ignoreButton {
+  background: linear-gradient(135deg, #007bff, #0062cc);
+}
+.ignoreButton:hover {
+  background: linear-gradient(135deg, #007bff, #0062cc);
+}
+
+/* DOWNLOAD BUTTON */
+.downloadButton {
+  background: linear-gradient(135deg, #007bff, #0062cc);
+}
+.downloadButton:hover {
+  background: linear-gradient(135deg, #007bff, #0062cc);
+}
+
+/* CLOSE MODAL BUTTON */
+.closeModal {
+  background: linear-gradient(135deg, #dc3545, #c82333);
+}
+.closeModal:hover {
+  background: linear-gradient(135deg, #c82333, #bd2130);
+}
+
+.closeRow {
+  margin-top: 1rem;
+  text-align: right;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .experienceSection {
+    grid-template-columns: 1fr;
+  }
+  
+  .formArea, .previewArea {
+    width: 100%;
+    padding: 1.5rem;
+  }
+}
+@media (max-width: 768px) {
+  .pdfPreview {
+    height: 60vh;
+  }
+}
