@@ -203,6 +203,32 @@
   font-size: 14px;
   line-height: 1.4;
 }
+.messageText a, 
+.messageText img {
+  background: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  display: inline-block;
+  margin: 4px 0;
+  max-width: 100%;
+}
+
+/* Pour les liens de fichiers */
+.messageText a {
+  color: #0084ff;
+  text-decoration: none;
+}
+
+.messageText a:hover {
+  text-decoration: underline;
+}
+
+/* Pour les images */
+.messageText img {
+  object-fit: contain;
+  border: 1px solid #eee;
+}
 .messageTime {
   text-align: right;
   font-size: 11px;

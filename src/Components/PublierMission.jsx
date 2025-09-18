@@ -176,32 +176,32 @@ const PublierMission = () => {
 
   const subQuestions = [
     {
-      name: "scope",
-      title: "Portée du travail",
-      description: "(ex: construire un site complet, etc.)",
-      options: [
-        { value: "Large", label: "Large" },
-        { value: "Medium", label: "Medium" },
-        { value: "Small", label: "Small" },
-      ],
-    },
+    name: "scope",
+    title: "Portée du travail",
+    description: "(ex: construire un site complet, etc.)",
+    options: [
+      { value: "Large", label: "Large" },
+      { value: "Medium", label: "Moyen" },
+      { value: "Small", label: "Petit" },
+    ],
+  },
+  {
+    name: "duration",
+    title: "Durée estimée",
+    options: [
+      { value: "3-6 mois", label: "3 à 6 mois" },
+      { value: "1-3 mois", label: "1 à 3 mois" },
+      { value: "< 1 mois", label: "Moins d'un mois" },
+    ],
+  },
     {
-      name: "duration",
-      title: "Durée estimée",
-      options: [
-        { value: "3-6 mois", label: "3 à 6 mois" },
-        { value: "1-3 mois", label: "1 à 3 mois" },
-        { value: "< 1 mois", label: "Moins d'un mois" },
-      ],
-    },
-    {
-      name: "experience",
-      title: "Niveau d'expérience requis",
-      options: [
-        { value: "Entry", label: "Entry (Débutant / Junior)" },
-        { value: "Intermediate", label: "Intermediate (Expérience substantielle)" },
-        { value: "Expert", label: "Expert (Expertise poussée et complète)" },
-      ],
+    name: "experience",
+    title: "Niveau d'expérience requis",
+    options: [
+      { value: "Entry", label: "Débutant (Junior)" },
+      { value: "Intermediate", label: "Intermédiaire (Expérience confirmée)" },
+      { value: "Expert", label: "Expert (Expérience avancée)" },
+    ],
     },
   ];
 
@@ -601,7 +601,7 @@ const PublierMission = () => {
   ) : currentStep === steps.length - 1 ? (
     "Publier"
   ) : (
-    "Next"
+    "Suivant"
   )}
 </button>
           </div>

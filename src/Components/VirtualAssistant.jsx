@@ -18,10 +18,10 @@ const VirtualAssistant = () => {
 
   // Suggestions list
   const suggestions = [
-    "How to get started?",
-    "How do I make a transaction?",
-    "What are the fees?",
-    "How do I contact support?"
+    "Comment commencer ?",               // getting_started
+  "Comment effectuer un paiement ?",   // transactions
+  "Comment contacter le support ?",    // support_info
+  "Comment créer un litige ?"
   ];
 
   // State to control suggestions visibility
@@ -126,6 +126,7 @@ const VirtualAssistant = () => {
   // When a suggestion is clicked, send that as a message
   const handleSuggestionClick = (suggestion) => {
     sendMessage(suggestion);
+    setShowSuggestions(false)
   };
 
   // Auto-scroll the chat to the bottom whenever messages update

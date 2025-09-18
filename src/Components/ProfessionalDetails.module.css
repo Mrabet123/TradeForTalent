@@ -53,6 +53,41 @@
   box-shadow: 0 0 0 3px rgba(76,175,80,0.1);
   outline: none;
 }
+/* Add to your existing CSS */
+.dateRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.dateLabel {
+  min-width: 120px;
+  color: #4a5568;
+  font-weight: 500;
+}
+
+/* Adjust input width */
+.dateRow .input {
+  flex: 1;
+  min-width: 200px;
+}
+
+@media (max-width: 480px) {
+  .dateRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .dateLabel {
+    min-width: auto;
+  }
+  
+  .dateRow .input {
+    width: 100%;
+  }
+}
 .noData {
   color: #718096;
   font-style: italic;

@@ -196,19 +196,19 @@ const TransactionsHistory = () => {
   const getAmountDisplay = (tx) => {
     if (tx.type === "Résolution de litige") {
       return tx.isOutgoing 
-        ? `- ${tx.montant} ${tx.currency}`
-        : `+ ${tx.montant} ${tx.currency}`;
+        ? `- ${tx.montant} EUR`
+        : `+ ${tx.montant} EUR`;
     }
     if (userRole === "Admin" && tx.isAdminMissionFee) {
-      return `+ ${(tx.applicationFee / 100).toFixed(2)} ${tx.currency}`;
+      return `+ ${(tx.applicationFee / 100).toFixed(2)} EUR`;
     }
     if (tx.isIncoming) {
-      return `+ ${tx.montant} ${tx.currency}`;
+      return `+ ${tx.montant} EUR`;
     }
     if (tx.isOutgoing) {
-      return `- ${tx.montant} ${tx.currency}`;
+      return `- ${tx.montant} EUR`;
     }
-    return `${tx.montant} ${tx.currency}`;
+    return `${tx.montant} EUR`;
   };
 
   const getAmountStyle = (tx) => {
@@ -316,7 +316,7 @@ const TransactionsHistory = () => {
                 {getAmountDisplay(tx)}
                 {userRole === "Admin" && tx.type === "Première tranche de mission" && (
                   <div className={styles.feeText}>
-                    (Frais: {(tx.applicationFee / 100).toFixed(2)} {tx.currency})
+                    (Frais: {(tx.applicationFee / 100).toFixed(2)} EUR)
                   </div>
                 )}
               </span>

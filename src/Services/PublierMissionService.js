@@ -11,7 +11,7 @@ const token = localStorage.getItem("token");
   if (!token) {
     return Promise.reject(new Error("JWT Token is missing"));
   }
-  
+  console.log(missionData)
   // Si missionData.entreprise est null ou ne contient pas d'ID, on le remplace par l'ID de l'utilisateur
   if (!missionData.entreprise || !missionData.entreprise.id) {
     missionData.entreprise = { id: storedUser.id };

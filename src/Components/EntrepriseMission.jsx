@@ -23,7 +23,7 @@ import {
 import Rating from '@mui/material/Rating';
 import MUITooltip from '@mui/material/Tooltip';
 import styles from './EntrepriseMission.module.css';
-
+import ConsultantService from '../Services/ConsultantService';
 // Services
 import {
   getPublishedMissions,
@@ -169,22 +169,67 @@ const [comment, setComment] = useState('');
   };
 
   // When a mission is selected, load its consultants and propositions
-  const handleSelectMission = async (mission) => {
-    setSelectedMission(mission);
-    setLoadingConsultants(true);
-    try {
-      const consultantData = await getConsultantsForMission(mission.id);
-      setConsultants(consultantData);
+ // In the handleSelectMission function
+const handleSelectMission = async (mission) => {
+  setSelectedMission(mission);
+  setLoadingConsultants(true);
+  
+  try {
+    // Get both consultants and propositions
+    const [rawConsultants, propositionsData] = await Promise.all([
+      getConsultantsForMission(mission.id),
+      getPropositionsForMission(mission.id)
+    ]);
 
-      const propositionsData = await getPropositionsForMission(mission.id);
-      setMissionPropositions(propositionsData);
-    } catch (err) {
-      console.error('Erreur lors du chargement des consultants:', err.message);
-      setConsultants([]);
-    } finally {
-      setLoadingConsultants(false);
-    }
-  };
+    // Fetch full details for all consultants (both direct applicants and those from propositions)
+    const consultantPromises = rawConsultants.map(async (consultant) => {
+      if (typeof consultant === 'string' || typeof consultant === 'number') {
+        try {
+          return await ConsultantService.getConsultantById(consultant);
+        } catch (error) {
+          console.error('Error fetching consultant:', error);
+          return { id: consultant, nom: 'Inconnu', prenom: '', competences: [] };
+        }
+      }
+      return consultant;
+    });
+
+    const propositionPromises = propositionsData.map(async (proposition) => {
+      if (typeof proposition.consultant === 'string' || typeof proposition.consultant === 'number') {
+        try {
+          const consultant = await ConsultantService.getConsultantById(proposition.consultant);
+          return { ...proposition, consultant };
+        } catch (error) {
+          console.error('Error fetching proposition consultant:', error);
+          return proposition;
+        }
+      }
+      return proposition;
+    });
+
+    const [consultantsData, expandedPropositions] = await Promise.all([
+      Promise.all(consultantPromises),
+      Promise.all(propositionPromises)
+    ]);
+
+    // Merge all unique consultants
+    const allConsultants = [
+      ...consultantsData,
+      ...expandedPropositions.map(p => p.consultant)
+    ].filter((c, index, self) =>
+      self.findIndex(consultant => consultant.id === c.id) === index
+    );
+
+    setConsultants(allConsultants);
+    setMissionPropositions(expandedPropositions);
+  } catch (err) {
+    console.error('Error loading data:', err.message);
+    setConsultants([]);
+    setMissionPropositions([]);
+  } finally {
+    setLoadingConsultants(false);
+  }
+};
 
 
 
@@ -325,7 +370,6 @@ const handleFinalPayment = async () => {
   try {
     await initiateFinalPayment(selectedMission.id);
     
-    // Update payment status
     const updatedDetails = await getMissionPaymentDetails(selectedMission.id);
     setPaymentProcessed(prev => ({
       ...prev,
@@ -334,7 +378,7 @@ const handleFinalPayment = async () => {
 
     alert("Paiement final effectué avec succès!");
     setOpenPaymentOptionsModal(false);
-    setShowRatingModal(true);
+    setShowRatingModal(true);  // This triggers the rating modal automatically
   } catch (error) {
     alert(`Erreur de paiement: ${error.response?.data || error.message}`);
   }
@@ -502,213 +546,202 @@ const handleSubmitRating = async () => {
                 <p className={styles.noResult}>Aucun consultant trouvé pour cette mission.</p>
               ) : (
                 <div className={styles.talentList}>
-                  {consultants.map((consultant, idx) => {
-                    const propositionForConsultant = missionPropositions.find(
-                      (prop) => prop.consultant && prop.consultant.id === consultant.id
-                    );
-                    const isRefused = propositionForConsultant?.statut === 'refused';
-                    const isAccepted = propositionForConsultant?.statut === 'accepted';
-
-                    let expLabel = 'Débutant';
-                    if (consultant.experienceYears) {
-                      expLabel = consultant.experienceYears < 3 ? 'Intermédiaire' : 'Expert';
-                    }
-
-                    return (
-                      <motion.div
-  key={consultant.id}
-  className={styles.talentItem}
-  initial={{ opacity: 0, y: 20 }}
-  animate={{ opacity: 1, y: 0 }}
-  transition={{ duration: 0.3, delay: idx * 0.1 }}
->
-  <div className={styles.talentHeader} style={{ position: 'relative' }}>
-    <div>
-      <h2>{consultant.nom} {consultant.prenom}</h2>
-      <div className={styles.originBadge}>
-        {propositionForConsultant?.origine === 'INVITED' ? (
-          <span className={styles.invitedBadge}>
-            📩 Proposition par invitation
-          </span>
-        ) : propositionForConsultant?.entreprise ? (
-          <span className={styles.entrepriseBadge}>
-            🏢 Proposition par Entreprise SSI
-          </span>
-        ) : (
-          <span className={styles.freelanceBadge}>
-            🧑💻 Proposition indépendante
-          </span>
-        )}
-      </div>
-    </div>
-    {isRefused && (
-      <span className={`${styles.statusLabel} ${styles.refusedLabel}`}>
-        Refusé
-      </span>
-    )}
-    {isAccepted && (
-      <span className={`${styles.statusLabel} ${styles.acceptedLabel}`}>
-        En cours
-      </span>
-    )}
-  </div>
-
-  <div className={styles.talentInfo}>
-    <span>{expLabel}</span>
-    <span>{consultant.adresse || 'Localisation inconnue'}</span>
-    <span>{`$${Number(consultant.taux_horaire) || 0}/h`}</span>
-  </div>
-
-  {/* Job Success Circular Progress */}
-  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, mb: 1 }}>
-    <Box sx={{ position: 'relative', display: 'inline-flex' }}>
-      {/* Background track */}
-      <CircularProgress
-        variant="determinate"
-        value={100}
-        size={40}
-        thickness={4}
-        sx={{ color: '#f0f0f0' }}
-      />
-      {/* Actual progress */}
-      <CircularProgress
-        variant="determinate"
-        value={consultant.jobSuccess || 0}
-        size={40}
-        thickness={4}
-        sx={{ 
-          color: '#00796b',
-          position: 'absolute',
-          left: 0
-        }}
-      />
-      {/* Centered percentage text */}
-      <Box
-        sx={{
-          top: 0,
-          left: 0,
-          bottom: 0,
-          right: 0,
-          position: 'absolute',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}
-      >
-        <Typography variant="caption" component="div" sx={{ fontWeight: 'bold' }}>
-          {`${consultant.jobSuccess || 0}%`}
-        </Typography>
-      </Box>
-    </Box>
-
-    <Typography variant="body2" sx={{ fontWeight: 500, color: 'text.secondary', minWidth: 70 }}>
-  Score de Succès
-</Typography>
-
-  </Box>
-
-  <div className={styles.talentSkills}>
-    {consultant.domaines?.map((dom) => (
-      <span key={dom.id} className={styles.skillTag}>
-        {dom.nom}
-      </span>
-    ))}
-  </div>
-  <div className={styles.talentSkills}>
-    {consultant.competences?.map((comp) => (
-      <span key={comp.id} className={styles.skillTag}>
-        {comp.nom}
-      </span>
-    ))}
-  </div>
-  <p className={styles.talentBio}>
-    {consultant.workload === 0 ? 'Disponible' : 'En travail'}
-  </p>
-
-  {!isRefused && !isAccepted && (
-    <div className={styles.actionButtons}>
-    <div className={styles.leftActions}>
-      <MUITooltip title="Voir le profil" arrow>
-        <Button 
-          variant="contained" 
-          size="small"
-          onClick={() => handleViewProfile(consultant)}
-        >
-          Profil
-        </Button>
-      </MUITooltip>
-      <MUITooltip title="Contacter" arrow>
-        <Button
-          variant="outlined"
-          size="small"
-          onClick={() => handleContacter(consultant)}
-        >
-          Contacter
-        </Button>
-      </MUITooltip>
-      <MUITooltip title="Voir Proposition" arrow>
-        <Button 
-          variant="outlined" 
-          size="small"
-          onClick={() => handleOpenPropositionModal(consultant)}
-        >
-          Voir Proposition
-        </Button>
-      </MUITooltip>
-    </div>
-    
-    {(propositionForConsultant?.statut === "ACCEPTED" || 
-      selectedMission?.statut.toLowerCase() === 'terminée' || 
-      propositionForConsultant?.origine === 'INVITED') ? (
-      <div className={styles.rightActions}>
-        <Button 
-          variant="contained" 
-          color="primary" 
-          onClick={() => {
-            setSelectedConsultant(consultant);
-            setOpenPaymentOptionsModal(true);
-          }}
-        >
-          Payer
-        </Button>
-      </div>
-    ) : (
-      !(propositionForConsultant && 
-        (propositionForConsultant.origine?.toLowerCase() === 'invited' || 
-        propositionForConsultant.statut === "ACCEPTED" || 
-        propositionForConsultant.statut === "terminée")) && (
-        <div className={styles.rightActions}>
-          <MUITooltip title="Accepter" arrow>
-            <Button 
-              variant="contained" 
-              size="small"
-              color="success"
-              onClick={() => handleConfirmAccept(consultant)}
-            >
-              Accepter
-            </Button>
-          </MUITooltip>
-          <MUITooltip title="Refuser" arrow>
-            <Button 
-              variant="outlined" 
-              size="small"
-              color="error"
-              onClick={() => handleRefuseConsultant(consultant)}
-            >
-              Refuser
-            </Button>
-          </MUITooltip>
-        </div>
+  {consultants.map((consultant, idx) => {
+    console.log(consultant)
+    const propositionForConsultant = missionPropositions.find(
+      (prop) => prop.consultant && (
+        (typeof prop.consultant === 'object' && prop.consultant.id === consultant.id) ||
+        (typeof prop.consultant === 'string' && prop.consultant === consultant.id)
       )
-    )}
-  </div>
-  )}
-  
-</motion.div>
+    );
+    const isRefused = propositionForConsultant?.statut === 'refused';
+    const isAccepted = propositionForConsultant?.statut === 'accepted';
 
-                    );
-                  })}
+    let expLabel = 'Débutant';
+    if (consultant.experienceYears) {
+      expLabel = consultant.experienceYears < 3 ? 'Intermédiaire' : 'Expert';
+    }
+
+    return (
+      <motion.div
+        key={`${consultant.id}-${idx}`}
+        className={styles.talentItem}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: idx * 0.1 }}
+      >
+        <div className={styles.talentHeader} style={{ position: 'relative' }}>
+          <div>
+            <h2>{consultant.nom} {consultant.prenom}</h2>
+            <div className={styles.originBadge}>
+              {propositionForConsultant?.origine === 'INVITED' ? (
+                <span className={styles.invitedBadge}>
+                  📩 Proposition par invitation
+                </span>
+              ) : propositionForConsultant?.entreprise ? (
+                <span className={styles.entrepriseBadge}>
+                  🏢 Proposition par Entreprise SSI
+                </span>
+              ) : (
+                <span className={styles.freelanceBadge}>
+                  🧑💻 Proposition indépendante
+                </span>
+              )}
+            </div>
+          </div>
+          {isRefused && (
+            <span className={`${styles.statusLabel} ${styles.refusedLabel}`}>
+              Refusé
+            </span>
+          )}
+          {isAccepted && (
+            <span className={`${styles.statusLabel} ${styles.acceptedLabel}`}>
+              En cours
+            </span>
+          )}
+        </div>
+        <div className={styles.talentInfo}>
+          <span>{expLabel}</span>
+          <span>{consultant.adresse || 'Localisation inconnue'}</span>
+          <span>{`$${Number(consultant.taux_horaire) || 0}/h`}</span>
+        </div>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, mb: 1 }}>
+          <Box sx={{ position: 'relative', display: 'inline-flex' }}>
+            <CircularProgress
+              variant="determinate"
+              value={100}
+              size={40}
+              thickness={4}
+              sx={{ color: '#f0f0f0' }}
+            />
+            <CircularProgress
+              variant="determinate"
+              value={consultant.jobSuccess || 0}
+              size={40}
+              thickness={4}
+              sx={{ 
+                color: '#00796b',
+                position: 'absolute',
+                left: 0
+              }}
+            />
+            <Box sx={{
+              top: 0,
+              left: 0,
+              bottom: 0,
+              right: 0,
+              position: 'absolute',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}>
+              <Typography variant="caption" component="div" sx={{ fontWeight: 'bold' }}>
+                {`${consultant.jobSuccess || 0}%`}
+              </Typography>
+            </Box>
+          </Box>
+          <Typography variant="body2" sx={{ fontWeight: 500, color: 'text.secondary', minWidth: 70 }}>
+            Score de Succès
+          </Typography>
+        </Box>
+        <div className={styles.talentSkills}>
+          {consultant.domaines?.map((dom) => (
+            <span key={dom.id} className={styles.skillTag}>
+              {dom.nom}
+            </span>
+          ))}
+        </div>
+        <div className={styles.talentSkills}>
+          {consultant.competences?.map((comp) => (
+            <span key={comp.id} className={styles.skillTag}>
+              {comp.nom}
+            </span>
+          ))}
+        </div>
+        <p className={styles.talentBio}>
+          {consultant.workload === 0 ? 'Disponible' : 'En travail'}
+        </p>
+        {!isRefused && !isAccepted && (
+          <div className={styles.actionButtons}>
+            <div className={styles.leftActions}>
+              <MUITooltip title="Voir le profil" arrow>
+                <Button 
+                  variant="contained" 
+                  size="small"
+                  onClick={() => handleViewProfile(consultant)}
+                >
+                  Profil
+                </Button>
+              </MUITooltip>
+              <MUITooltip title="Contacter" arrow>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={() => handleContacter(consultant)}
+                >
+                  Contacter
+                </Button>
+              </MUITooltip>
+              <MUITooltip title="Voir Proposition" arrow>
+                <Button 
+                  variant="outlined" 
+                  size="small"
+                  onClick={() => handleOpenPropositionModal(consultant)}
+                >
+                  Voir Proposition
+                </Button>
+              </MUITooltip>
+            </div>
+            {(propositionForConsultant?.statut === "ACCEPTED" || 
+              selectedMission?.statut.toLowerCase() === 'terminée' || 
+              propositionForConsultant?.origine === 'INVITED') ? (
+              <div className={styles.rightActions}>
+                <Button 
+                  variant="contained" 
+                  color="primary" 
+                  onClick={() => {
+                    setSelectedConsultant(consultant);
+                    setOpenPaymentOptionsModal(true);
+                  }}
+                >
+                  Payer
+                </Button>
+              </div>
+            ) : (
+              !(propositionForConsultant && 
+                (propositionForConsultant.origine?.toLowerCase() === 'invited' || 
+                propositionForConsultant.statut === "ACCEPTED" || 
+                propositionForConsultant.statut === "terminée")) && (
+                <div className={styles.rightActions}>
+                  <MUITooltip title="Accepter" arrow>
+                    <Button 
+                      variant="contained" 
+                      size="small"
+                      color="success"
+                      onClick={() => handleConfirmAccept(consultant)}
+                    >
+                      Accepter
+                    </Button>
+                  </MUITooltip>
+                  <MUITooltip title="Refuser" arrow>
+                    <Button 
+                      variant="outlined" 
+                      size="small"
+                      color="error"
+                      onClick={() => handleRefuseConsultant(consultant)}
+                    >
+                      Refuser
+                    </Button>
+                  </MUITooltip>
                 </div>
+              )
+            )}
+          </div>
+        )}
+      </motion.div>
+    );
+  })}
+</div>
               )}
             </>
           ) : (
@@ -1025,15 +1058,7 @@ const handleSubmitRating = async () => {
         `Payer le solde (${paymentDetails?.frozenAmount?.toFixed(2)}€)`
       }
     </Button>
-    <Button 
-    variant="contained" 
-    color="secondary" 
-    onClick={() => {
-      setOpenPaymentOptionsModal(false);  // Close payment modal
-      setShowRatingModal(true);          // Open rating modal
-    }}  >
-    Noter la mission
-  </Button>
+
   </DialogActions>
 </Dialog>
 {showRatingModal && (

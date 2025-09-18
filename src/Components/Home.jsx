@@ -6,6 +6,7 @@ import { Search, Briefcase, Users, Award, ArrowRight, CheckCircle } from "lucide
 import styles from "./home.module.css"
 import Header from "../Components/Header";  // Adjust the path as needed
 import Footer from "./Footer";
+import video from "../assets/video_presentation.mp4";
 export default function Home() {
 
   return (
@@ -37,15 +38,21 @@ export default function Home() {
             </div>
             <div className={`${styles.heroImageContainer} ${styles.fadeInDelay}`}>
               <div className={styles.heroImageGlow}></div>
-              <img
-  src="/placeholder.svg"
-  alt="Freelancers working"
-  className={styles.heroImage}
-  style={{
-    width: '600px',
-    height: '600px'
-  }}
-/>
+              <video 
+               style={{
+                  width: '600px',
+                  height: '350px',
+                  objectFit: 'cover'
+                }}
+  autoPlay
+  muted // Required for autoplay in most browsers
+  loop
+  playsInline
+  className={styles.heroImage} // Use the class instead of inline styles
+>
+  <source src={video} />
+  Your browser does not support the video tag.
+</video>
             </div>
           </div>
         </div>

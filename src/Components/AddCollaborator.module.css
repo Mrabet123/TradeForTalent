@@ -37,15 +37,26 @@ input, select {
   font-size: 0.875rem;
   margin-top: 0.25rem;
 }
-
 .buttonGroup {
   display: flex;
   gap: 1rem;
   margin-top: 2rem;
+  justify-content: space-between; /* This ensures maximum separation */
+}
+
+.backButton {
+  margin-right: auto; /* Pushes the back button to the left */
+}
+
+.submitButton {
+  margin-left: auto; /* Pushes the submit button to the right */
 }
 .actionButtons{
   text-align: center;
 
+}
+.stepContainer h2{
+  text-align: center;
 }
 .nextButton, .submitButton {
   background: linear-gradient(135deg, #007bff, #0062cc);
@@ -61,7 +72,7 @@ input, select {
 .backButton {
   background: #6c757d;
   color: white;
-  padding: 0.8rem 1.5rem;
+  padding: 0.5rem 1.5rem;
   border: none;
   border-radius: 4px;
   cursor: pointer;

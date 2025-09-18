@@ -36,8 +36,12 @@ export const getPropositionsByConsultant = async (consultantId) => {
   }
   try {
     const response = await axios.get(`${API_BASE_URL}/consultant/${consultantId}`, {
+      
       headers: { Authorization: `Bearer ${token}` },
+      
     });
+        console.log(response.data)
+
     return response.data;
   } catch (error) {
     console.error("Erreur lors de la récupération des propositions :", error);

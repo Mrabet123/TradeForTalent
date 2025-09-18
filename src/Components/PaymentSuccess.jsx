@@ -11,13 +11,13 @@ const PaymentSuccess = () => {
   const [paymentType, setPaymentType] = useState(null);
   const [fundsAdded, setFundsAdded] = useState(null);
   const navigate = useNavigate();
-  const processed = useRef(false); // Prevent duplicate processing
+  const processed = useRef(false); // Évite le traitement en double
 
   useEffect(() => {
     const processPayment = async () => {
       const subscriptionData = JSON.parse(localStorage.getItem("subscriptionData"));
       const addFundsData = JSON.parse(localStorage.getItem("addFundsData"));
-      const user = JSON.parse(localStorage.getItem("user")); // Get current user
+      const user = JSON.parse(localStorage.getItem("user")); // Utilisateur actuel
       
       try {
         if (subscriptionData) {
@@ -38,19 +38,18 @@ const PaymentSuccess = () => {
           setFundsAdded(addFundsData.amount);
           localStorage.removeItem("addFundsData");
         } else {
-          setError("Payment data not found");
+          setError("Données de paiement introuvables");
           return;
         }
 
-        // Determine redirect path based on user type
         const redirectPath = user?.role === 'Entreprise' 
           ? "/EntrepriseProfilePage" 
           : "/ProfilePage";
 
         setTimeout(() => navigate(redirectPath), 5000);
       } catch (error) {
-        console.error("Payment processing failed:", error);
-        setError("Error processing payment");
+        console.error("Le traitement du paiement a échoué :", error);
+        setError("Erreur lors du traitement du paiement");
       }
     };
 
@@ -65,7 +64,7 @@ const PaymentSuccess = () => {
       case "Premium":
         return [
           "Accès aux meilleurs talents (top 1%)",
-          "Support prioritaire 24/7",
+          "Support prioritaire 24h/24 et 7j/7",
           "Analyses avancées",
           "Outils de gestion d'équipe",
           "Facturation personnalisée"
@@ -86,7 +85,7 @@ const PaymentSuccess = () => {
       
       <div className={styles.successCard}>
         <CheckCircle className={styles.checkIcon} size={64} />
-        <h1>Payment Successful!</h1>
+        <h1>Paiement Réussi !</h1>
         
         {error ? (
           <p className={styles.error}>{error}</p>
@@ -104,8 +103,8 @@ const PaymentSuccess = () => {
             )}
             {paymentType === "addFunds" && (
               <div className={styles.planDetails}>
-                <h2>Funds Added Successfully!</h2>
-                <p>${fundsAdded} has been added to your account balance.</p>
+                <h2>Fonds ajoutés avec succès !</h2>
+                <p>{fundsAdded} $ ont été ajoutés à votre solde.</p>
               </div>
             )}
             <p>Redirection vers votre profil...</p>

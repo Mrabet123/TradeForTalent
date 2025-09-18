@@ -66,7 +66,7 @@ export default function Messenger() {
             ? partner.photoprofile
             : `data:image/png;base64,${partner.photoprofile}`)
         : (partner?.avatar || "/default-avatar.png"),
-      status: partner?.status || "offline",
+      status:  "online",
       partnerEmail: partner?.email
     };
   };
@@ -281,9 +281,7 @@ export default function Messenger() {
     }
   };
 
-  const handleEmojiClick = () => {
-    setInputMessage("😊");
-  };
+
 
   const filteredConversations = conversations.filter(conv =>
     conv.name.toLowerCase().includes(searchTerm.toLowerCase())

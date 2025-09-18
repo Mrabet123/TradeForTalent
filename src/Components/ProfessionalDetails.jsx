@@ -348,47 +348,52 @@ const ProfessionalDetails = () => {
         )}
 
         {step === 2 && (
-          <motion.div
-            key="step2"
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 50 }}
-            className={styles.stepContainer}
-          >
-            <h3>Formations</h3>
-            <div className={styles.formGroup}>
-              <input
-                type="text"
-                placeholder="Diplôme"
-                value={diplome}
-                onChange={(e) => setDiplome(e.target.value)}
-                className={styles.input}
-              />
-              <input
-                type="text"
-                placeholder="Université"
-                value={universite}
-                onChange={(e) => setUniversite(e.target.value)}
-                className={styles.input}
-              />
-              <input
-                type="date"
-                placeholder="Date de début"
-                value={formationStart}
-                onChange={(e) => setFormationStart(e.target.value)}
-                className={styles.input}
-              />
-              <input
-                type="date"
-                placeholder="Date de fin"
-                value={formationEnd}
-                onChange={(e) => setFormationEnd(e.target.value)}
-                className={styles.input}
-              />
-              <button onClick={addFormation} className={styles.addButton}>
-                Ajouter Formation
-              </button>
-            </div>
+  <motion.div
+    key="step2"
+    initial={{ opacity: 0, x: -50 }}
+    animate={{ opacity: 1, x: 0 }}
+    exit={{ opacity: 0, x: 50 }}
+    className={styles.stepContainer}
+  >
+    <h3>Formations</h3>
+    <div className={styles.formGroup}>
+      <input
+        type="text"
+        placeholder="Diplôme"
+        value={diplome}
+        onChange={(e) => setDiplome(e.target.value)}
+        className={styles.input}
+      />
+      <input
+        type="text"
+        placeholder="Etablissement"
+        value={universite}
+        onChange={(e) => setUniversite(e.target.value)}
+        className={styles.input}
+      />
+      {/* Date inputs with labels */}
+      <div className={styles.dateRow}>
+        <label className={styles.dateLabel}>Date de début:</label>
+        <input
+          type="date"
+          value={formationStart}
+          onChange={(e) => setFormationStart(e.target.value)}
+          className={styles.input}
+        />
+      </div>
+      <div className={styles.dateRow}>
+        <label className={styles.dateLabel}>Date de fin:</label>
+        <input
+          type="date"
+          value={formationEnd}
+          onChange={(e) => setFormationEnd(e.target.value)}
+          className={styles.input}
+        />
+      </div>
+      <button onClick={addFormation} className={styles.addButton}>
+        Ajouter Formation
+      </button>
+    </div>
             {formations.length > 0 && (
               <ul className={styles.list}>
                 {formations.map((f, idx) => (

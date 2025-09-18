@@ -9,7 +9,6 @@ import PaymentSuccess from "./Components/PaymentSuccess";
 import PaymentFailed from "./Components/PaymentFailed";
 import UserInformation from "./Components/UserInformation";
 import Messenger from "./Components/Messenger";
-import MissioinTinder from "./Components/MissionTinder";
 import SearchMission from "./Components/SearchMission";
 import PublierMission from "./Components/PublierMission";
 import ProfilePage from "./Components/ProfilePage";
@@ -37,7 +36,7 @@ import AdminDispute from "./Components/Admindispute";
 import { AuthProvider } from "./Services/AuthContext";
 import VoirAllUsers from "./Components/VoirAllUsers";
 import StatEntreprisessi from "./Components/StatEntreprisessi";
-
+import ProfileCompleted from "./Components/ProfileCompleted"
 const App = () => {
   return (
     <AuthProvider>
@@ -56,7 +55,18 @@ const App = () => {
           />         <Route path="/login" element={<Login />} />
           <Route path="/UserInformation" element={<UserInformation />} />
           <Route path="/Notification" element={<Notification />} />
-          <Route path="/StatEntreprisessi" element={<StatEntreprisessi />} />
+          <Route
+            path="/StatEntreprisessi"
+            element={
+              <ProtectedRoute allowedRoles={[ "Entreprise"]}>
+                <Header />
+                <VirtualAssistant />
+                <StatEntreprisessi />
+              </ProtectedRoute>
+            }
+          />
+   
+          <Route path="/ProfileCompleted" element={<ProfileCompleted />} />
 
           <Route
             path="/Dispute"
@@ -161,14 +171,7 @@ const App = () => {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/MissionTinder"
-            element={
-              <ProtectedRoute allowedRoles={["Consultant", "Admin"]}>
-                <MissioinTinder />
-              </ProtectedRoute>
-            }
-          />
+          
           <Route
             path="/SignupSuccess"
             element={

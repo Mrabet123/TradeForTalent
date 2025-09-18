@@ -281,7 +281,7 @@ const AdminDispute = () => {
   <p className={styles.senderInfo}><strong>De :</strong> Inconnu</p>
 )}
                 <p className={styles.ticketDate}>
-                  Créé le : {new Date(dispute.createdAt).toLocaleDateString()} par (dispute.sender)
+                  Créé le : {new Date(dispute.createdAt).toLocaleDateString()} 
                 </p>
                 {dispute.adminResponse ? (
                   <p className={styles.responseStatus}>Répondu</p>

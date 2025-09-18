@@ -27,17 +27,27 @@ const AddCollaborator = () => {
 
   // Récupérer les compétences disponibles en base
   useEffect(() => {
-    const fetchCompetences = async () => {
-      try {
-        const data = await CompetenceService.getAllCompetences();
-        setAvailableCompetences(data);
-      } catch (error) {
-        console.error("Erreur lors de la récupération des compétences :", error);
-        toast.error("Erreur lors de la récupération des compétences.");
-      }
-    };
-    fetchCompetences();
-  }, []);
+  const fetchCompetences = async () => {
+    try {
+      const data = await CompetenceService.getAllCompetences();
+      
+      // Filter distinct competences by name
+      const uniqueCompetences = data.reduce((acc, current) => {
+        if (!acc.some(item => item.nom === current.nom)) {
+          acc.push(current);
+        }
+        return acc;
+      }, []);
+
+      console.log("Unique competences:", uniqueCompetences);
+      setAvailableCompetences(uniqueCompetences);
+    } catch (error) {
+      console.error("Erreur lors de la récupération des compétences :", error);
+      toast.error("Erreur lors de la récupération des compétences.");
+    }
+  };
+  fetchCompetences();
+}, []);
 
   // Validation Schemas
   const Step1Schema = Yup.object().shape({

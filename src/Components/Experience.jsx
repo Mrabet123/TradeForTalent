@@ -154,7 +154,7 @@ const Experience = () => {
   const handleSaveAndSubscribe = async () => {
     try {
       await ConsultantService.saveCv(consultantId);
-      navigate("/subscription");
+      navigate("/ProfileCompleted");
     } catch (error) {
       console.error("Error saving CV:", error);
     }

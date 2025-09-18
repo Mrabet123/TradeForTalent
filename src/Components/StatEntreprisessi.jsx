@@ -105,35 +105,7 @@ function StatEntrepriseSSI() {
       });
   }, [entrepriseId, earningsPeriod]);
 
-  // 3. Données statiques pour les vues de profil
-  const staticProfileStats = {
-    labels: ['2025-03-01', '2025-03-02', '2025-03-03', '2025-03-04', '2025-03-05'],
-    data: [100, 150, 120, 130, 110]
-  };
 
-  const profileChartData = {
-    labels: staticProfileStats.labels,
-    datasets: [
-      {
-        label: 'Profile Views',
-        data: staticProfileStats.data,
-        borderColor: '#0C68FF',
-        backgroundColor: 'rgba(12,104,255,0.2)'
-      }
-    ]
-  };
-
-  const profileOptions = {
-    responsive: true,
-    plugins: {
-      legend: { display: true },
-      tooltip: { mode: 'index', intersect: false }
-    },
-    scales: {
-      x: { title: { display: true, text: 'Date' } },
-      y: { title: { display: true, text: 'Profile Views' } }
-    }
-  };
 
   // 4. Récupération des statistiques des consultants
   useEffect(() => {
@@ -438,30 +410,7 @@ function StatEntrepriseSSI() {
             </div>
           </motion.div>
 
-          {/* Carte : Vues de Profil */}
-          <motion.div 
-            className={styles.card}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
-            <h3 className={styles.profileMetricsTitle}>Vues de Profil</h3>
-            <div className={styles.metricsNav}>
-              <select
-                className={styles.select}
-                value={profilePeriod}
-                onChange={(e) => setProfilePeriod(e.target.value)}
-              >
-                <option>Derniers 7 jours</option>
-                <option>Derniers 14 jours</option>
-                <option>Derniers 30 jours</option>
-              </select>
-            </div>
-            <div className={styles.profileChart}>
-              <Bar data={profileChartData} options={profileOptions} />
-            </div>
-            <a href="/ProfilePage" className={styles.link}>Mon profil</a>
-          </motion.div>
+          
         </div>
       </div>
     </div>

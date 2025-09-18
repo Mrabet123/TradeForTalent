@@ -104,6 +104,26 @@ const ConsultantPropositions = () => {
       setIsLoading(false);
     }
   };
+const translateStatus = (status) => {
+    const statusMap = {
+      'PENDING': 'En attente',
+      'ACCEPTED': 'Accepté',
+      'REFUSED': 'Refusé',
+      'terminée': 'Terminée'
+    };
+    
+    return statusMap[status.toUpperCase()] || status;
+  };
+const translateOrigin = (origin) => {
+  const originMap = {
+    'APPLIED': 'Soumise',
+    'INVITED': 'Invitation',
+    'RECRUTEMENT': 'Recrutement'
+  };
+  
+  return originMap[origin.toUpperCase()] || origin;
+};
+  
 
   useEffect(() => {
     fetchPropositions();
@@ -288,7 +308,8 @@ const ConsultantPropositions = () => {
       >
         <div className={styles.propositionHeader}>
           <h4>{displayTitle}</h4>
-          <span className={styles.statusBadge}>{proposition.statut}</span>
+          <span className={styles.statusBadge}>          {translateStatus(proposition.statut)}
+</span>
         </div>
         <div className={styles.propositionDetails}>
           {displayDetails}
@@ -298,7 +319,7 @@ const ConsultantPropositions = () => {
           </p>
           <p>
             <strong>Origine : </strong>
-            {proposition.origine || 'N/A'}
+  {translateOrigin(proposition.origine) || 'N/A'}
           </p>
         </div>
         <div className={styles.propositionMessage}>

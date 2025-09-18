@@ -12,6 +12,7 @@ import logo from '../assets/logo3.png';
 import { debounce } from "lodash";
 import MissionService from "../Services/MissionService";
 import { AuthContext } from "../Services/AuthContext";
+import ProfileViewService from '../Services/ProfileViewService'; // Ajouter cette ligne
 
 const Header = () => {
   const navigate = useNavigate();
@@ -61,6 +62,19 @@ const Header = () => {
     };
   }, [user?.id, setCurrentUser]);
 
+  const handleProfileView = async (id, type) => {
+    if (isGuest) return; // Ne pas tracker les vues pour les invités
+    
+    try {
+      if (type === 'talent') {
+        await ProfileViewService.createProfileViewConsultant(id);
+      } else if (type === 'entreprise') {
+        await ProfileViewService.createProfileViewEntreprise(id);
+      }
+    } catch (error) {
+      console.error("Erreur lors de l'enregistrement de la vue de profil:", error);
+    }
+  };
   const getSearchOptions = () => {
     if (role === 'Admin') return ['talent', 'entreprise', 'mission'];
     if (role === 'Entreprise') return ['talent', 'entreprise'];
@@ -279,7 +293,7 @@ const Header = () => {
                     <Link to={getLinkDestination("/")}>Home</Link>
                   </li>
                   <li>
-                    <Link to={getLinkDestination("/login")}>About</Link>
+                    <Link to={getLinkDestination("/login")}>A propos</Link>
                   </li>
                   <li>
                     <Link to={getLinkDestination("/login")}>Contact</Link>
@@ -368,11 +382,7 @@ const Header = () => {
                       <li>
                         <Link to={getLinkDestination("/transactions")}>Transactions</Link>
                       </li>
-                      {role === "Admin" && (
-                        <li>
-                          <Link to={getLinkDestination("/financial-reports")}>Rapports</Link>
-                        </li>
-                      )}
+                      
                     </ul>
                   </li>
                 </>
@@ -416,53 +426,72 @@ const Header = () => {
                   </option>
                 ))}
               </select>
-              {showResults && (
-                <div className={styles.searchResults}>
-                  {searchResults.length === 0 ? (
-                    <div className={styles.noResults}>
-                      {searchQuery ? "Aucun résultat trouvé" : "Commencez à taper pour rechercher"}
-                    </div>
-                  ) : (
-                    searchResults.map((result) => (
-                      <Link
-                        key={result.id}
-                        to={
-                          selectedSearchType === 'talent'
-                            ? getLinkDestination(`/consultant/${result.id}`)
-                            : selectedSearchType === 'entreprise'
-                            ? getLinkDestination(`/entreprise/${result.id}`)
-                            : getLinkDestination(`/SearchMission?missionId=${result.id}`)
-                        }
-                        className={styles.searchResultItem}
-                      >
-                        {selectedSearchType !== 'mission' && (
-                          <img
-                            src={result.photoprofile || 'default-avatar.png'}
-                            alt={result.nom}
-                            className={styles.searchResultImage}
-                          />
-                        )}
-                        <div>
-                          <div className={styles.searchResultName}>
-                            {selectedSearchType === 'mission' ? (
-                              <>
-                                <div>{result.titre}</div>
-                                {result.entreprise?.nom && (
-                                  <div className={styles.searchResultCompany}>
-                                    {result.entreprise.nom}
-                                  </div>
-                                )}
-                              </>
-                            ) : (
-                              `${result.prenom} ${result.nom}`
-                            )}
-                          </div>
-                        </div>
-                      </Link>
-                    ))
-                  )}
-                </div>
-              )}
+{showResults && (
+  <div className={styles.searchResults}>
+    {searchResults.length === 0 ? (
+      <div className={styles.noResults}>
+        {searchQuery ? "Aucun résultat trouvé" : "Commencez à taper pour rechercher"}
+      </div>
+    ) : (
+      searchResults
+        .filter(result => {
+          // Filter out undefined/invalid results based on search type
+          switch(selectedSearchType) {
+            case 'talent':
+              return result.nom && result.prenom && result.id;
+            case 'entreprise':
+              return result.nomEntreprise && result.id;
+            case 'mission':
+              return result.titre && result.id && result.entreprise?.nom;
+            default:
+              return true;
+          }
+        })
+        .map((result) => (
+          <Link
+              key={result.id}
+              to={
+                selectedSearchType === 'talent'
+                  ? getLinkDestination(`/consultant/${result.id}`)
+                  : selectedSearchType === 'entreprise'
+                  ? getLinkDestination(`/entreprise/${result.id}`)
+                  : getLinkDestination(`/SearchMission?missionId=${result.id}`)
+              }
+              className={styles.searchResultItem}
+              onClick={() => handleProfileView(result.id, selectedSearchType)} // Ajouter cet onClick
+            >
+            {/* Add fallback for profile image */}
+            {selectedSearchType !== 'mission' && (
+              <img
+                src={result.photoprofile || '/default-avatar.png'}
+                alt={result.nom || 'Unnamed'}
+                className={styles.searchResultImage}
+                onError={(e) => {
+                  e.target.src = '/default-avatar.png';
+                }}
+              />
+            )}
+            <div>
+              <div className={styles.searchResultName}>
+                {selectedSearchType === 'mission' ? (
+                  <>
+                    <div>{result.titre || 'Mission sans titre'}</div>
+                    {result.entreprise?.nom && (
+                      <div className={styles.searchResultCompany}>
+                        {result.entreprise.nom}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  `${result.prenom || ''} ${result.nom || ''}`.trim() || 'Utilisateur anonyme'
+                )}
+              </div>
+            </div>
+          </Link>
+        ))
+    )}
+  </div>
+)}
             </div>
 
             {isGuest ? (
@@ -548,16 +577,16 @@ const Header = () => {
               </button>
             )}
             {role === "Entreprise" && (
-              <button
-                className={styles.dropdownItem}
-                onClick={() => {
-                  setShowProfileMenu(false);
-                  navigate("/StatEntreprise");
-                }}
-              >
-                <i className="fa fa-chart-line"></i> Statistiques
-              </button>
-            )}
+  <button
+    className={styles.dropdownItem}
+    onClick={() => {
+      setShowProfileMenu(false);
+      navigate(user.typeEntreprise === "SSI" ? "/statentreprisessi" : "/statentreprise");
+    }}
+  >
+    <i className="fa fa-chart-line"></i> Statistiques
+  </button>
+)}
             {role === "Consultant" && (
               <button
                 className={styles.dropdownItem}

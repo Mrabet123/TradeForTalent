@@ -539,7 +539,7 @@ function SearchMission() {
               </Select>
             </div>
             <div className={styles.filterGroup}>
-              <label>Experience Level</label>
+              <label>Niveau d'éxpérience</label>
               <Select
                 fullWidth
                 variant="outlined"
